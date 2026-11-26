@@ -1,0 +1,2120 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VisaPath Self-Guide &amp; Direct Processing Hub</title>
+  <!-- Load Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter font for clean mobile & desktop UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+          },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    @keyframes flashPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.015); }
+    }
+
+    .flash-popup {
+      animation: flashPulse 2.2s ease-in-out infinite;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+
+  <!-- Toast Notification Container (No alert() or confirm() used anywhere) -->
+  <div id="toastContainer" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- Instant Add-to-Home-Screen Flash Popup -->
+  <div id="a2hsFlashModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-emerald-200 overflow-hidden flash-popup">
+      <div class="bg-gradient-to-r from-slate-900 via-emerald-900 to-teal-800 text-white p-5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-1.5 bg-emerald-400/20 border border-emerald-300/30 text-emerald-200 text-xs font-bold px-3 py-1 rounded-full">
+            <span>⚡</span>
+            <span>Instant App Shortcut</span>
+          </span>
+          <button type="button" onclick="dismissA2HS()" class="p-2 rounded-full bg-white/15 hover:bg-white/25 text-sm font-bold transition" aria-label="Close popup">
+            ✕
+          </button>
+        </div>
+        <h2 class="text-xl font-extrabold mt-3">Add VisaPath to Home Screen</h2>
+        <p class="text-xs sm:text-sm text-emerald-100 mt-1 leading-relaxed">
+          Install VisaPath on your home screen for one-tap access to self-application roadmaps, document checklists, and filing tools.
+        </p>
+      </div>
+
+      <div class="p-5 space-y-3.5 text-xs sm:text-sm">
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5">
+          <div class="font-bold text-emerald-950">🤖 Android / Chrome:</div>
+          <p class="text-emerald-800 mt-1">
+            Tap <strong>Add to Home Screen</strong> below or open the browser menu (⋮) and choose <strong>Add to Home screen</strong>.
+          </p>
+        </div>
+
+        <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3.5">
+          <div class="font-bold text-sky-950">🍎 iPhone / Safari:</div>
+          <p class="text-sky-800 mt-1">
+            Tap the <strong>Share</strong> icon at the bottom of Safari, scroll down, and tap <strong>Add to Home Screen</strong>.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-3 pt-1">
+          <button type="button" onclick="triggerInstallAction()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-2xl shadow-md transition flex items-center justify-center gap-2">
+            <span>📲</span>
+            <span>Add to Home Screen</span>
+          </button>
+          <button type="button" onclick="dismissA2HS()" class="px-4 py-3 rounded-2xl border border-slate-300 text-slate-700 hover:bg-slate-100 font-semibold transition">
+            Later
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 bg-slate-900 text-white shadow-lg border-b border-slate-800">
+    <div class="max-w-6xl mx-auto px-3 sm:px-5 h-16 flex items-center justify-between gap-2">
+      <!-- Left: Back Arrow + Home + Brand Title -->
+      <div class="flex items-center gap-2 min-w-0">
+        <button
+          id="btnBackArrow"
+          type="button"
+          onclick="goBack()"
+          title="Back"
+          class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 transition flex items-center justify-center shrink-0"
+        >
+          <span class="text-base font-extrabold leading-none">←</span>
+        </button>
+
+        <button
+          id="btnHome"
+          type="button"
+          onclick="goHome()"
+          title="Home"
+          class="p-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white transition flex items-center justify-center shrink-0"
+        >
+          <span class="text-base leading-none">🏠</span>
+        </button>
+
+        <div onclick="goHome()" class="cursor-pointer min-w-0 pl-1">
+          <div class="flex items-center gap-1.5">
+            <span class="font-extrabold text-sm sm:text-base truncate text-white">VisaPath</span>
+            <span id="modeBadge" class="text-[11px] px-2 py-0.5 rounded-full font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shrink-0">
+              Client Mode
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400 truncate hidden sm:block">
+            Self-Guide &amp; Direct Processing Hub • 195+ Countries
+          </p>
+        </div>
+      </div>
+
+      <!-- Right: Admin Bell, User Bell, Admin Mode Button -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="btnAdminBell"
+          type="button"
+          onclick="openAdminBellModal()"
+          title="Admin Approval Bell"
+          class="relative hidden p-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/40 transition"
+        >
+          <span class="text-base leading-none">🔔</span>
+          <span id="adminBellBadge" class="hidden absolute -top-1.5 -right-1.5 min-w-5 h-5 px-1 rounded-full bg-rose-600 text-white text-[11px] font-bold flex items-center justify-center">
+            0
+          </span>
+        </button>
+
+        <button
+          id="btnUserBell"
+          type="button"
+          onclick="openUserBellModal()"
+          title="Notifications"
+          class="relative p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition"
+        >
+          <span class="text-base leading-none">🛎️</span>
+          <span id="userBellBadge" class="hidden absolute -top-1.5 -right-1.5 min-w-5 h-5 px-1 rounded-full bg-emerald-500 text-slate-950 text-[11px] font-bold flex items-center justify-center">
+            0
+          </span>
+        </button>
+
+        <button
+          id="btnAdminAuth"
+          type="button"
+          onclick="handleAdminButtonClick()"
+          class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-semibold border border-slate-700 flex items-center gap-1.5 transition"
+        >
+          <span id="adminLockIcon">🔒</span>
+          <span id="adminLockLabel">Admin</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Secondary Navigation Bar with Back & Home Buttons -->
+    <div id="subNavBar" class="bg-slate-950/90 border-t border-slate-800 px-3 sm:px-5 py-2">
+      <div class="max-w-6xl mx-auto flex items-center justify-between gap-2 text-xs text-slate-300">
+        <div class="flex items-center gap-2 min-w-0">
+          <button type="button" onclick="goBack()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold transition shrink-0">
+            <span>←</span>
+            <span>Back</span>
+          </button>
+          <button type="button" onclick="goHome()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 font-semibold transition shrink-0">
+            <span>🏠</span>
+            <span>Home</span>
+          </button>
+          <span id="breadcrumbText" class="truncate text-slate-400">Home — All Countries</span>
+        </div>
+        <button type="button" onclick="openA2HSModal()" class="text-emerald-400 hover:text-emerald-300 font-semibold underline shrink-0 hidden sm:inline">
+          + Add to Home Screen
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main id="appMain" class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-5 py-5 space-y-6">
+    <!-- Dynamic screens render here -->
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-slate-900 text-slate-400 border-t border-slate-800 mt-10">
+    <div class="max-w-6xl mx-auto px-4 py-6 text-xs space-y-2">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <p class="font-bold text-slate-200">
+          VisaPath Self-Guide &amp; Direct Processing Hub — Transparent Visa Preparation Platform
+        </p>
+        <p class="text-slate-400">195+ Countries • Self-Prep Tools • Manual Approval Workflow</p>
+      </div>
+      <p class="leading-relaxed">
+        <strong>Preparation &amp; Processing Notice:</strong> VisaPath provides structured self-application preparation guides, document checklists, form-filling notes, and draft letters to help applicants avoid excessive middleman markups. Official embassy/consulate requirements, biometrics, medical exams, government fees, and final visa decisions remain governed by official authorities. Service packages cover preparation/submission workflow support and do not guarantee visa approval.
+      </p>
+    </div>
+  </footer>
+
+  <!-- Modal Backdrop -->
+  <div id="modalBackdrop" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 p-3 sm:p-4 overflow-y-auto">
+    <div id="modalCard" class="w-full max-w-xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-auto">
+      <!-- Dynamic modal content -->
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * VISAPATH SELF-GUIDE & DIRECT PROCESSING HUB — APPLICATION ARCHITECTURE
+     * =========================================================================
+     * State & Persistence (localStorage):
+     *   - adminPassword: default "369420783926" (editable live in Admin Panel)
+     *   - walletAddress: default "TY4EmjjVdhswoYqqrQhQrhmvVmepPWaSZs" (editable live)
+     *   - binanceUid: default "1285189344" (editable live)
+     *   - mode: 'client' | 'admin' (Admin Mode unlocks all guides freely)
+     *   - viewStack: navigation history stack supporting Back & Home buttons
+     *   - unlockedGuides: array of `${countryEn}::${categoryId}` approved by Admin
+     *   - requests: array of $2.99 guide fee & $4.99 application submission records
+     *   - userNotifications: clickable notifications linking directly to unlocked
+     *     guides (`countryEn`, `categoryId`) or submitted applications (`requestId`)
+     *   - adminNotifications: pending items with Approve / Decline actions
+     * =========================================================================
+     */
+
+    const STORAGE_KEY = 'visapath_self_guide_hub_v2';
+
+    const VISA_CATEGORIES = [
+      {
+        id: 'visit',
+        title: 'Visit / Tourist Visa',
+        icon: '✈️',
+        summary: 'Step-by-step self-application guide for tourism, family visits, and short trips.',
+        feeNote: 'Official visa, VAC, and biometric fees are paid through official channels.'
+      },
+      {
+        id: 'work',
+        title: 'Work / Employment Permit',
+        icon: '💼',
+        summary: 'Legitimate employment permit stages, contract checks, and anti-scam verification.',
+        feeNote: 'Verify employer sponsorship and official work permit rules before paying third parties.'
+      },
+      {
+        id: 'skilled',
+        title: 'Skilled / Immigration Route',
+        icon: '🏅',
+        summary: 'Direct immigration pathways based on skills, work experience, education, or eligibility.',
+        feeNote: 'Credential assessments, language tests, and government fees follow official schedules.'
+      },
+      {
+        id: 'study',
+        title: 'Study / Student Visa',
+        icon: '🎓',
+        summary: 'Admissions preparation, proof of funds, SOP/letter drafts, and student visa steps.',
+        feeNote: 'Tuition deposits and student visa fees follow institutional and embassy instructions.'
+      },
+      {
+        id: 'business',
+        title: 'Business / Family Visa',
+        icon: '🤝',
+        summary: 'Business travel invitations, family sponsorship paperwork, and filing preparation.',
+        feeNote: 'Supporting invitation or sponsorship records must match official requirements.'
+      }
+    ];
+
+    const DETAILED_COUNTRIES = {
+      'Canada': {
+        portalName: 'IRCC Official Portal (canada.ca)',
+        portalUrl: 'https://www.canada.ca/en/immigration-refugees-citizenship.html',
+        embassyInfo: 'Applications are prepared and submitted online via an IRCC portal account, with biometrics and passport submission through authorized Visa Application Centres (VACs) per official IRCC instructions.',
+        agentWarning: 'Watch out for fake "open job search visas", forged LMIA promises, or guarantees that a visitor visa automatically converts into a work permit inside Canada.',
+        steps: [
+          'Confirm the exact IRCC visa or permit stream on canada.ca that matches your purpose and eligibility.',
+          'Create an IRCC online account, complete the eligibility questionnaire, and review your personalized document checklist.',
+          'Prepare passport scans, proof of funds (bank statements and source of income), travel/work/study records, and a clear Letter of Explanation.',
+          'Submit the online application, pay official IRCC and biometric fees, and book your VAC appointment upon receiving the Biometric Instruction Letter.',
+          'Track status updates in your IRCC portal and follow official passport submission instructions once a decision is issued.'
+        ],
+        checklist: [
+          'Valid passport (at least 6 months validity and blank visa pages)',
+          'Completed IRCC online forms and accurate personal/travel history',
+          'Proof of financial support (bank statements, income proof, or sponsor documents)',
+          'Purpose documents (itinerary, invitation, job offer, or school acceptance letter)',
+          'Letter of Explanation and proof of ties/return plans'
+        ]
+      },
+      'United Arab Emirates': {
+        portalName: 'ICP / GDRFA Official Channels',
+        portalUrl: 'https://icp.gov.ae/',
+        embassyInfo: 'Entry permits, visas, medical fitness screening, and Emirates ID processing follow federal ICP or Dubai GDRFA official channels and authorized service centers.',
+        agentWarning: 'Avoid fraudulent "free/open visa" claims, fake job offers requiring upfront cash, or working on a visit visa without proper authorization.',
+        steps: [
+          'Select the appropriate route: Tourist/Visit entry permit, Employment entry permit, or Family/Residence sponsorship.',
+          'Prepare clear passport copies, compliant photographs, and sponsorship or travel supporting documents.',
+          'Verify official portal status and fee schedules through ICP or GDRFA channels.',
+          'For residence/employment routes, complete medical fitness testing and Emirates ID biometrics after entry permit issuance.',
+          'Download and verify your official digital entry permit/visa and residence record.'
+        ],
+        checklist: [
+          'Clear color passport copy (minimum 6 months validity)',
+          'Recent passport-sized photo with white background',
+          'Return flight/accommodation details (visit) or job offer/contract (employment)',
+          'Medical fitness and Emirates ID documents (residence/work routes)'
+        ]
+      },
+      'United Kingdom': {
+        portalName: 'GOV.UK Official Visa Portal',
+        portalUrl: 'https://www.gov.uk/browse/visas-immigration',
+        embassyInfo: 'Applications are submitted online via GOV.UK, with biometrics and supporting evidence handled through the designated visa application service and UKVI instructions.',
+        agentWarning: 'No agent can guarantee a UK visa. Never submit fabricated bank deposits or altered documents, as UKVI imposes severe multi-year bans for deception.',
+        steps: [
+          'Choose the correct route on GOV.UK (Standard Visitor, Skilled Worker, or Student) and verify eligibility rules.',
+          'Complete the online GOV.UK application form and pay the official visa fee and Immigration Health Surcharge (where applicable).',
+          'Book your biometrics appointment and upload or present supporting evidence according to official instructions.',
+          'Organize financial records, sponsorship/CAS/travel details, and a concise cover/explanation statement.',
+          'Follow official decision notifications for passport return or digital status access.'
+        ],
+        checklist: [
+          'Current passport and previous passports (if applicable)',
+          'Recent bank statements and clear proof of funds/income',
+          'Certificate of Sponsorship (Skilled Worker), CAS (Student), or trip/sponsor records',
+          'Cover letter / explanation of travel or application plans'
+        ]
+      },
+      'Saudi Arabia': {
+        portalName: 'KSA Visa / Official Consular Portals',
+        portalUrl: 'https://visa.visitsaudi.com/',
+        embassyInfo: 'Visa applications follow official e-visa or consular/authorized service center procedures, including approved medical examination where required for work/residence.',
+        agentWarning: 'Verify employment contracts and occupational matching carefully; steer clear of unverified middlemen charging inflated or misleading fees.',
+        steps: [
+          'Identify the right visa category (Tourism/Visit, Business, or Employment) and review current entry requirements.',
+          'Gather passport details, photos, required medical reports, and invitation or employment documentation.',
+          'Submit through the official platform or authorized visa service center and pay applicable fees.',
+          'Complete biometrics and follow official visa issuance/stamping instructions.'
+        ],
+        checklist: [
+          'Valid passport and compliant photographs',
+          'Approved medical fitness report (when required by visa type)',
+          'Invitation letter, travel booking, or employment/sponsorship papers',
+          'Travel insurance and application confirmation details'
+        ]
+      },
+      'Germany': {
+        portalName: 'German Missions & Make it in Germany',
+        portalUrl: 'https://www.make-it-in-germany.com/',
+        embassyInfo: 'Schengen and national visas (such as Skilled Worker, Job Seeker, or Study) require consular/service center appointments, complete checklist files, and compliant travel health insurance.',
+        agentWarning: 'Do not pay scalpers for fake appointment slots or unverified job/qualification claims.',
+        steps: [
+          'Download the official checklist for your specific Schengen or national visa category.',
+          'Book an appointment through the official mission/consular system and complete the application form accurately.',
+          'Prepare proof of funds (such as blocked account or sponsor declaration), qualification/job documents, and travel health insurance.',
+          'Attend your scheduled appointment with originals and required copies.'
+        ],
+        checklist: [
+          'Completed visa application form and valid passport',
+          'Compliant travel/medical health insurance coverage',
+          'Financial proof (bank statements, blocked account, or employment contract)',
+          'Itinerary, accommodation/invitation, or university admission proof'
+        ]
+      },
+      'Turkey': {
+        portalName: 'Türkiye e-Visa / Consular Portal',
+        portalUrl: 'https://www.evisa.gov.tr/',
+        embassyInfo: 'Depending on nationality and supporting criteria, travelers apply via official e-Visa or through a Turkish embassy/consulate and authorized application center.',
+        agentWarning: 'Never work without a valid work permit, and verify all booking and financial details directly.',
+        steps: [
+          'Check whether you qualify for an official e-Visa or must apply through an embassy/consulate/authorized center.',
+          'Prepare valid passport details, travel dates, accommodation/itinerary, and financial proof.',
+          'Submit the application via official channels and pay the required fee.',
+          'Keep a copy of your approved visa and verify latest entry rules prior to departure.'
+        ],
+        checklist: [
+          'Valid passport meeting minimum validity requirements',
+          'Travel itinerary, hotel reservation, or invitation details',
+          'Proof of sufficient funds (bank statements)',
+          'Travel health insurance and cover letter'
+        ]
+      }
+    };
+
+    const ALL_COUNTRIES_LIST = [
+      { en: 'Afghanistan', code: 'AF' }, { en: 'Albania', code: 'AL' }, { en: 'Algeria', code: 'DZ' },
+      { en: 'Andorra', code: 'AD' }, { en: 'Angola', code: 'AO' }, { en: 'Antigua and Barbuda', code: 'AG' },
+      { en: 'Argentina', code: 'AR' }, { en: 'Armenia', code: 'AM' }, { en: 'Australia', code: 'AU' },
+      { en: 'Austria', code: 'AT' }, { en: 'Azerbaijan', code: 'AZ' }, { en: 'Bahamas', code: 'BS' },
+      { en: 'Bahrain', code: 'BH' }, { en: 'Bangladesh', code: 'BD' }, { en: 'Barbados', code: 'BB' },
+      { en: 'Belarus', code: 'BY' }, { en: 'Belgium', code: 'BE' }, { en: 'Belize', code: 'BZ' },
+      { en: 'Benin', code: 'BJ' }, { en: 'Bhutan', code: 'BT' }, { en: 'Bolivia', code: 'BO' },
+      { en: 'Bosnia and Herzegovina', code: 'BA' }, { en: 'Botswana', code: 'BW' }, { en: 'Brazil', code: 'BR' },
+      { en: 'Brunei', code: 'BN' }, { en: 'Bulgaria', code: 'BG' }, { en: 'Burkina Faso', code: 'BF' },
+      { en: 'Burundi', code: 'BI' }, { en: 'Cabo Verde', code: 'CV' }, { en: 'Cambodia', code: 'KH' },
+      { en: 'Cameroon', code: 'CM' }, { en: 'Canada', code: 'CA' }, { en: 'Central African Republic', code: 'CF' },
+      { en: 'Chad', code: 'TD' }, { en: 'Chile', code: 'CL' }, { en: 'China', code: 'CN' },
+      { en: 'Colombia', code: 'CO' }, { en: 'Comoros', code: 'KM' }, { en: 'Congo', code: 'CG' },
+      { en: 'Costa Rica', code: 'CR' }, { en: 'Croatia', code: 'HR' }, { en: 'Cuba', code: 'CU' },
+      { en: 'Cyprus', code: 'CY' }, { en: 'Czechia', code: 'CZ' }, { en: 'Democratic Republic of the Congo', code: 'CD' },
+      { en: 'Denmark', code: 'DK' }, { en: 'Djibouti', code: 'DJ' }, { en: 'Dominica', code: 'DM' },
+      { en: 'Dominican Republic', code: 'DO' }, { en: 'Ecuador', code: 'EC' }, { en: 'Egypt', code: 'EG' },
+      { en: 'El Salvador', code: 'SV' }, { en: 'Equatorial Guinea', code: 'GQ' }, { en: 'Eritrea', code: 'ER' },
+      { en: 'Estonia', code: 'EE' }, { en: 'Eswatini', code: 'SZ' }, { en: 'Ethiopia', code: 'ET' },
+      { en: 'Fiji', code: 'FJ' }, { en: 'Finland', code: 'FI' }, { en: 'France', code: 'FR' },
+      { en: 'Gabon', code: 'GA' }, { en: 'Gambia', code: 'GM' }, { en: 'Georgia', code: 'GE' },
+      { en: 'Germany', code: 'DE' }, { en: 'Ghana', code: 'GH' }, { en: 'Greece', code: 'GR' },
+      { en: 'Grenada', code: 'GD' }, { en: 'Guatemala', code: 'GT' }, { en: 'Guinea', code: 'GN' },
+      { en: 'Guinea-Bissau', code: 'GW' }, { en: 'Guyana', code: 'GY' }, { en: 'Haiti', code: 'HT' },
+      { en: 'Honduras', code: 'HN' }, { en: 'Hungary', code: 'HU' }, { en: 'Iceland', code: 'IS' },
+      { en: 'India', code: 'IN' }, { en: 'Indonesia', code: 'ID' }, { en: 'Iran', code: 'IR' },
+      { en: 'Iraq', code: 'IQ' }, { en: 'Ireland', code: 'IE' }, { en: 'Israel', code: 'IL' },
+      { en: 'Italy', code: 'IT' }, { en: 'Jamaica', code: 'JM' }, { en: 'Japan', code: 'JP' },
+      { en: 'Jordan', code: 'JO' }, { en: 'Kazakhstan', code: 'KZ' }, { en: 'Kenya', code: 'KE' },
+      { en: 'Kiribati', code: 'KI' }, { en: 'Kuwait', code: 'KW' }, { en: 'Kyrgyzstan', code: 'KG' },
+      { en: 'Laos', code: 'LA' }, { en: 'Latvia', code: 'LV' }, { en: 'Lebanon', code: 'LB' },
+      { en: 'Lesotho', code: 'LS' }, { en: 'Liberia', code: 'LR' }, { en: 'Libya', code: 'LY' },
+      { en: 'Liechtenstein', code: 'LI' }, { en: 'Lithuania', code: 'LT' }, { en: 'Luxembourg', code: 'LU' },
+      { en: 'Madagascar', code: 'MG' }, { en: 'Malawi', code: 'MW' }, { en: 'Malaysia', code: 'MY' },
+      { en: 'Maldives', code: 'MV' }, { en: 'Mali', code: 'ML' }, { en: 'Malta', code: 'MT' },
+      { en: 'Marshall Islands', code: 'MH' }, { en: 'Mauritania', code: 'MR' }, { en: 'Mauritius', code: 'MU' },
+      { en: 'Mexico', code: 'MX' }, { en: 'Micronesia', code: 'FM' }, { en: 'Moldova', code: 'MD' },
+      { en: 'Monaco', code: 'MC' }, { en: 'Mongolia', code: 'MN' }, { en: 'Montenegro', code: 'ME' },
+      { en: 'Morocco', code: 'MA' }, { en: 'Mozambique', code: 'MZ' }, { en: 'Myanmar', code: 'MM' },
+      { en: 'Namibia', code: 'NA' }, { en: 'Nauru', code: 'NR' }, { en: 'Nepal', code: 'NP' },
+      { en: 'Netherlands', code: 'NL' }, { en: 'New Zealand', code: 'NZ' }, { en: 'Nicaragua', code: 'NI' },
+      { en: 'Niger', code: 'NE' }, { en: 'Nigeria', code: 'NG' }, { en: 'North Korea', code: 'KP' },
+      { en: 'North Macedonia', code: 'MK' }, { en: 'Norway', code: 'NO' }, { en: 'Oman', code: 'OM' },
+      { en: 'Pakistan', code: 'PK' }, { en: 'Palau', code: 'PW' }, { en: 'Palestine', code: 'PS' },
+      { en: 'Panama', code: 'PA' }, { en: 'Papua New Guinea', code: 'PG' }, { en: 'Paraguay', code: 'PY' },
+      { en: 'Peru', code: 'PE' }, { en: 'Philippines', code: 'PH' }, { en: 'Poland', code: 'PL' },
+      { en: 'Portugal', code: 'PT' }, { en: 'Qatar', code: 'QA' }, { en: 'Romania', code: 'RO' },
+      { en: 'Russia', code: 'RU' }, { en: 'Rwanda', code: 'RW' }, { en: 'Saint Kitts and Nevis', code: 'KN' },
+      { en: 'Saint Lucia', code: 'LC' }, { en: 'Saint Vincent and the Grenadines', code: 'VC' },
+      { en: 'Samoa', code: 'WS' }, { en: 'San Marino', code: 'SM' }, { en: 'Sao Tome and Principe', code: 'ST' },
+      { en: 'Saudi Arabia', code: 'SA' }, { en: 'Senegal', code: 'SN' }, { en: 'Serbia', code: 'RS' },
+      { en: 'Seychelles', code: 'SC' }, { en: 'Sierra Leone', code: 'SL' }, { en: 'Singapore', code: 'SG' },
+      { en: 'Slovakia', code: 'SK' }, { en: 'Slovenia', code: 'SI' }, { en: 'Solomon Islands', code: 'SB' },
+      { en: 'Somalia', code: 'SO' }, { en: 'South Africa', code: 'ZA' }, { en: 'South Korea', code: 'KR' },
+      { en: 'South Sudan', code: 'SS' }, { en: 'Spain', code: 'ES' }, { en: 'Sri Lanka', code: 'LK' },
+      { en: 'Sudan', code: 'SD' }, { en: 'Suriname', code: 'SR' }, { en: 'Sweden', code: 'SE' },
+      { en: 'Switzerland', code: 'CH' }, { en: 'Syria', code: 'SY' }, { en: 'Taiwan', code: 'TW' },
+      { en: 'Tajikistan', code: 'TJ' }, { en: 'Tanzania', code: 'TZ' }, { en: 'Thailand', code: 'TH' },
+      { en: 'Timor-Leste', code: 'TL' }, { en: 'Togo', code: 'TG' }, { en: 'Tonga', code: 'TO' },
+      { en: 'Trinidad and Tobago', code: 'TT' }, { en: 'Tunisia', code: 'TN' }, { en: 'Turkey', code: 'TR' },
+      { en: 'Turkmenistan', code: 'TM' }, { en: 'Tuvalu', code: 'TV' }, { en: 'Uganda', code: 'UG' },
+      { en: 'Ukraine', code: 'UA' }, { en: 'United Arab Emirates', code: 'AE' }, { en: 'United Kingdom', code: 'GB' },
+      { en: 'United States', code: 'US' }, { en: 'Uruguay', code: 'UY' }, { en: 'Uzbekistan', code: 'UZ' },
+      { en: 'Vanuatu', code: 'VU' }, { en: 'Vatican City', code: 'VA' }, { en: 'Venezuela', code: 'VE' },
+      { en: 'Vietnam', code: 'VN' }, { en: 'Yemen', code: 'YE' }, { en: 'Zambia', code: 'ZM' },
+      { en: 'Zimbabwe', code: 'ZW' }
+    ];
+
+    function getDefaultState() {
+      return {
+        adminPassword: '369420783926',
+        walletAddress: 'TY4EmjjVdhswoYqqrQhQrhmvVmepPWaSZs',
+        binanceUid: '1285189344',
+        mode: 'client', // 'client' | 'admin'
+        a2hsDismissed: false,
+        searchQuery: '',
+        selectedCountryEn: null,
+        selectedCategoryId: null,
+        activeTabInGuide: 'steps',
+        viewStack: [{ screen: 'home' }],
+        unlockedGuides: [], // `${countryEn}::${categoryId}`
+        requests: [], // { id, type: 'visa_fee'|'visa_application', countryEn, categoryId, categoryTitle, applicantName, contact, whatsapp, email, notes, txId, amount, status: 'pending'|'approved'|'declined', createdAt }
+        userNotifications: [
+          {
+            id: 'notif-welcome',
+            title: 'Welcome to VisaPath Self-Guide',
+            message: 'Select any country and visa category to review preparation steps or buy a visa package.',
+            status: 'info',
+            read: false,
+            targetScreen: 'home',
+            countryEn: null,
+            categoryId: null,
+            requestId: null,
+            createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          }
+        ],
+        adminNotifications: [],
+        checkedItems: {}
+      };
+    }
+
+    let appState = loadState();
+    let deferredInstallPrompt = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        return { ...getDefaultState(), ...parsed };
+      } catch (err) {
+        console.error('Error loading saved state:', err);
+        return getDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        console.error('Error saving state:', err);
+      }
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+
+      const styles = {
+        success: 'bg-emerald-700 text-white border-emerald-500',
+        error: 'bg-rose-700 text-white border-rose-500',
+        info: 'bg-slate-800 text-white border-slate-600',
+        warning: 'bg-amber-600 text-white border-amber-400'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `px-4 py-3 rounded-2xl shadow-xl border text-xs sm:text-sm font-semibold pointer-events-auto flex items-center justify-between gap-3 ${styles[type] || styles.info}`;
+      toast.innerHTML = `<span>${escapeHtml(message)}</span><button type="button" onclick="this.parentElement.remove()" class="text-white/80 hover:text-white font-bold">✕</button>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        if (toast.parentElement) toast.remove();
+      }, 3500);
+    }
+
+    function copyToClipboard(text, label = 'Value') {
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(
+          () => showToast(`${label} copied to clipboard`, 'success'),
+          () => fallbackCopy(text, label)
+        );
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+
+    function fallbackCopy(text, label) {
+      try {
+        const el = document.createElement('textarea');
+        el.value = text;
+        el.style.position = 'fixed';
+        el.style.opacity = '0';
+        document.body.appendChild(el);
+        el.focus();
+        el.select();
+        document.execCommand('copy');
+        document.body.removeChild(el);
+        showToast(`${label} copied to clipboard`, 'success');
+      } catch (err) {
+        showToast('Unable to copy automatically. Please copy manually.', 'error');
+      }
+    }
+
+    // =========================================================================
+    // NAVIGATION STACK (Back Button & Home Button)
+    // =========================================================================
+    function currentView() {
+      if (!appState.viewStack || appState.viewStack.length === 0) {
+        appState.viewStack = [{ screen: 'home' }];
+      }
+      return appState.viewStack[appState.viewStack.length - 1];
+    }
+
+    function navigateTo(viewObj) {
+      const top = currentView();
+      if (JSON.stringify(top) !== JSON.stringify(viewObj)) {
+        appState.viewStack.push(viewObj);
+      }
+      if (viewObj.countryEn) appState.selectedCountryEn = viewObj.countryEn;
+      if (viewObj.categoryId) appState.selectedCategoryId = viewObj.categoryId;
+      saveState();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goBack() {
+      closeModal();
+      if (appState.viewStack.length > 1) {
+        appState.viewStack.pop();
+        const prev = currentView();
+        appState.selectedCountryEn = prev.countryEn || null;
+        appState.selectedCategoryId = prev.categoryId || null;
+        saveState();
+        renderAll();
+      } else {
+        goHome();
+      }
+    }
+
+    function goHome() {
+      closeModal();
+      appState.selectedCountryEn = null;
+      appState.selectedCategoryId = null;
+      appState.viewStack = [{ screen: 'home' }];
+      saveState();
+      renderAll();
+    }
+
+    // =========================================================================
+    // ADD TO HOME SCREEN POPUP
+    // =========================================================================
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    function openA2HSModal() {
+      const modal = document.getElementById('a2hsFlashModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function dismissA2HS() {
+      appState.a2hsDismissed = true;
+      saveState();
+      const modal = document.getElementById('a2hsFlashModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function triggerInstallAction() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        deferredInstallPrompt.userChoice.then((result) => {
+          if (result.outcome === 'accepted') {
+            showToast('VisaPath added to your home screen.', 'success');
+          } else {
+            showToast('You can also add VisaPath from your browser menu.', 'info');
+          }
+          deferredInstallPrompt = null;
+          dismissA2HS();
+        });
+      } else {
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+        if (isIOS) {
+          showToast('Tap Share at the bottom of Safari, then choose "Add to Home Screen".', 'info');
+        } else {
+          showToast('Tap your browser menu (⋮) and choose "Add to Home screen" or "Install App".', 'info');
+        }
+      }
+    }
+
+    // =========================================================================
+    // ACCESS & GUIDE DATA HELPERS
+    // =========================================================================
+    function isGuideUnlocked(countryEn, categoryId) {
+      if (appState.mode === 'admin') return true;
+      return appState.unlockedGuides.includes(`${countryEn}::${categoryId}`);
+    }
+
+    function getRequestForGuide(countryEn, categoryId) {
+      return appState.requests.find(
+        (r) => r.type === 'visa_fee' && r.countryEn === countryEn && r.categoryId === categoryId
+      );
+    }
+
+    function getCountryObj(countryEn) {
+      return ALL_COUNTRIES_LIST.find((c) => c.en === countryEn) || { en: countryEn, code: 'GL' };
+    }
+
+    function getCategoryObj(categoryId) {
+      return VISA_CATEGORIES.find((c) => c.id === categoryId) || VISA_CATEGORIES[0];
+    }
+
+    function getGuideData(countryEn, categoryId) {
+      const cObj = getCountryObj(countryEn);
+      const catObj = getCategoryObj(categoryId);
+      const custom = DETAILED_COUNTRIES[countryEn];
+
+      if (custom) {
+        return {
+          countryEn: cObj.en,
+          code: cObj.code,
+          category: catObj,
+          portalName: custom.portalName,
+          portalUrl: custom.portalUrl,
+          embassyInfo: custom.embassyInfo,
+          agentWarning: custom.agentWarning,
+          steps: [
+            ...custom.steps,
+            `Category focus (${catObj.title}): ${catObj.summary}`
+          ],
+          checklist: custom.checklist
+        };
+      }
+
+      return {
+        countryEn: cObj.en,
+        code: cObj.code,
+        category: catObj,
+        portalName: `${cObj.en} Official Immigration & Consular Portal`,
+        portalUrl: 'https://www.iata.org/en/services/compliance/timatic/',
+        embassyInfo: `Review official embassy, consulate, or authorized application center procedures, appointment availability, and entry rules for ${cObj.en}.`,
+        agentWarning: `Avoid agents claiming guaranteed approval or inflated commission markups for ${cObj.en}. Always verify official rules and requirements directly.`,
+        steps: [
+          `Verify eligibility and current requirements for ${cObj.en} — ${catObj.title} via official sources.`,
+          'Complete the official visa application form accurately with matching personal and passport details.',
+          'Assemble required documents: valid passport, financial proof, purpose/supporting records, and cover letter.',
+          'Schedule appointments, complete biometrics/interviews where required, and pay official government fees.',
+          'Track your application status and follow official instructions when a decision is issued.'
+        ],
+        checklist: [
+          'Valid passport (at least 6 months validity remaining)',
+          'Completed official visa application form and compliant photos',
+          'Financial proof (bank statements, income records, or sponsorship proof)',
+          `Supporting documents for ${catObj.title} (invitation, employment, admission, or itinerary)`,
+          'Cover letter / explanation statement and required insurance'
+        ]
+      };
+    }
+
+    // =========================================================================
+    // ADMIN AUTHENTICATION & SETTINGS
+    // =========================================================================
+    function handleAdminButtonClick() {
+      if (appState.mode === 'admin') {
+        appState.mode = 'client';
+        if (currentView().screen === 'adminPanel') {
+          goHome();
+        } else {
+          saveState();
+          renderAll();
+        }
+        showToast('Switched back to Client Mode.', 'info');
+      } else {
+        openAdminLoginModal();
+      }
+    }
+
+    function openAdminLoginModal() {
+      const card = document.getElementById('modalCard');
+      card.innerHTML = `
+        <div class="bg-slate-900 text-white p-5 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">🛡️</span>
+            <div>
+              <h3 class="font-bold text-base">Admin Mode Sign In</h3>
+              <p class="text-xs text-slate-400">Enter your unique Admin password</p>
+            </div>
+          </div>
+          <button type="button" onclick="closeModal()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm">✕</button>
+        </div>
+        <form onsubmit="submitAdminLogin(event)" class="p-5 space-y-4">
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-1.5">Admin Password</label>
+            <input
+              id="adminLoginInput"
+              type="password"
+              required
+              placeholder="Enter Admin Password"
+              class="w-full px-4 py-3 rounded-2xl border border-slate-300 focus:border-emerald-600 focus:outline-hidden text-sm font-mono"
+            />
+          </div>
+          <div class="flex items-center justify-end gap-2 pt-1">
+            <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold">
+              Cancel
+            </button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow">
+              Enter Admin Mode
+            </button>
+          </div>
+        </form>
+      `;
+      openModal();
+      setTimeout(() => document.getElementById('adminLoginInput')?.focus(), 50);
+    }
+
+    function submitAdminLogin(e) {
+      e.preventDefault();
+      const entered = (document.getElementById('adminLoginInput')?.value || '').trim();
+      if (entered === appState.adminPassword) {
+        appState.mode = 'admin';
+        closeModal();
+        navigateTo({ screen: 'adminPanel' });
+        showToast('Admin Mode active — all countries and guides are open to view.', 'success');
+      } else {
+        showToast('Invalid Admin password. Please try again.', 'error');
+      }
+    }
+
+    function saveAdminSettings(e) {
+      e.preventDefault();
+      if (appState.mode !== 'admin') return;
+
+      const newWallet = (document.getElementById('cfgWalletInput')?.value || '').trim();
+      const newUid = (document.getElementById('cfgUidInput')?.value || '').trim();
+      const newPass = (document.getElementById('cfgPassInput')?.value || '').trim();
+
+      if (!newWallet || !newUid || !newPass) {
+        showToast('Wallet address, Binance UID, and Admin password cannot be empty.', 'error');
+        return;
+      }
+
+      appState.walletAddress = newWallet;
+      appState.binanceUid = newUid;
+      appState.adminPassword = newPass;
+      saveState();
+      renderAll();
+      showToast('Admin credentials and payment details updated.', 'success');
+    }
+
+    // =========================================================================
+    // BUY VISA ($2.99) & SUBMIT VISA APPLICATION ($4.99) + APPROVE / DECLINE
+    // =========================================================================
+    function openBuyVisaModal(countryEn, categoryId) {
+      if (appState.mode === 'admin') {
+        navigateTo({ screen: 'guideDetail', countryEn, categoryId });
+        return;
+      }
+
+      const cObj = getCountryObj(countryEn);
+      const catObj = getCategoryObj(categoryId);
+      const existingReq = getRequestForGuide(countryEn, categoryId);
+
+      const card = document.getElementById('modalCard');
+      card.innerHTML = `
+        <div class="bg-gradient-to-r from-slate-900 via-emerald-900 to-teal-800 text-white p-5 flex items-center justify-between">
+          <div>
+            <span class="text-xs bg-emerald-400/20 border border-emerald-300/30 text-emerald-200 px-2.5 py-0.5 rounded-full font-bold">
+              Visa Guide Package • $2.99
+            </span>
+            <h3 class="font-extrabold text-lg mt-1">${escapeHtml(cObj.en)} — ${escapeHtml(catObj.title)}</h3>
+            <p class="text-xs text-emerald-100 mt-0.5">Proceed to Visa Fee ($2.99) to activate step-by-step preparation &amp; filing guide</p>
+          </div>
+          <button type="button" onclick="closeModal()" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 text-sm">✕</button>
+        </div>
+
+        <div class="p-5 space-y-4 text-xs sm:text-sm">
+          ${existingReq && existingReq.status === 'pending' ? `
+            <div class="bg-amber-50 border border-amber-300 text-amber-950 rounded-2xl p-3.5 font-semibold">
+              ⏳ Your Visa Fee submission (<span class="font-mono">${escapeHtml(existingReq.txId)}</span>) is pending approval. Once approved, tap your notification bell to jump straight into this guide.
+            </div>
+          ` : ''}
+
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-slate-800">Payment Transfer Details</span>
+              <span class="text-base font-extrabold text-emerald-700">$2.99</span>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-xl p-3">
+              <div class="text-[11px] text-slate-500 mb-1">TRC20 Wallet Address</div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs sm:text-sm font-mono font-semibold text-slate-900 break-all">${escapeHtml(appState.walletAddress)}</span>
+                <button
+                  type="button"
+                  onclick="copyToClipboard(appState.walletAddress, 'TRC20 Wallet Address')"
+                  title="Copy Wallet Address"
+                  class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold shrink-0"
+                >
+                  📋 Copy
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-xl p-3">
+              <div class="text-[11px] text-slate-500 mb-1">Binance UID</div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs sm:text-sm font-mono font-semibold text-slate-900">${escapeHtml(appState.binanceUid)}</span>
+                <button
+                  type="button"
+                  onclick="copyToClipboard(appState.binanceUid, 'Binance UID')"
+                  title="Copy Binance UID"
+                  class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold shrink-0"
+                >
+                  📋 Copy
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <form onsubmit="submitVisaFeeProof(event, '${escapeHtml(cObj.en)}', '${escapeHtml(catObj.id)}')" class="space-y-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Applicant Name / Contact *</label>
+              <input id="feeNameInput" type="text" required placeholder="Full Name or Phone / Email" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-600 focus:outline-hidden" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">UID / TID / Tracking ID *</label>
+              <input id="feeTxInput" type="text" required placeholder="Enter Transaction ID / UID / TID / Tracking ID" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-600 focus:outline-hidden font-mono" />
+            </div>
+            <p class="text-[11px] text-slate-500 leading-relaxed">
+              Disclaimer: This $2.99 fee covers self-application preparation guides, checklists, form notes, and draft templates—not a guarantee of visa issuance or official embassy fees.
+            </p>
+            <div class="flex items-center justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold">Cancel</button>
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow">
+                Proceed to Visa Fee ($2.99)
+              </button>
+            </div>
+          </form>
+        </div>
+      `;
+      openModal();
+    }
+
+    function submitVisaFeeProof(e, countryEn, categoryId) {
+      e.preventDefault();
+      const nameVal = (document.getElementById('feeNameInput')?.value || '').trim();
+      const txVal = (document.getElementById('feeTxInput')?.value || '').trim();
+
+      if (!nameVal || !txVal) {
+        showToast('Please enter your name/contact and UID / TID / Tracking ID.', 'error');
+        return;
+      }
+
+      const cObj = getCountryObj(countryEn);
+      const catObj = getCategoryObj(categoryId);
+      const reqId = 'fee-' + Date.now();
+
+      const newReq = {
+        id: reqId,
+        type: 'visa_fee',
+        countryEn: cObj.en,
+        categoryId: catObj.id,
+        categoryTitle: catObj.title,
+        applicantName: nameVal,
+        contact: nameVal,
+        txId: txVal,
+        amount: '$2.99',
+        status: 'pending',
+        createdAt: new Date().toLocaleString()
+      };
+
+      appState.requests.unshift(newReq);
+      appState.adminNotifications.unshift({
+        id: 'adm-' + Date.now(),
+        requestId: reqId,
+        title: `Visa Fee ($2.99): ${cObj.en} — ${catObj.title}`,
+        message: `${nameVal} submitted Tx/UID "${txVal}" for ${cObj.en} (${catObj.title}).`,
+        read: false,
+        createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+
+      appState.userNotifications.unshift({
+        id: 'usr-' + Date.now(),
+        title: `Pending Approval: ${cObj.en} (${catObj.title})`,
+        message: `Submitted reference ${txVal}. Tap to view ${cObj.en} ${catObj.title}.`,
+        status: 'pending',
+        read: false,
+        targetScreen: 'guideDetail',
+        countryEn: cObj.en,
+        categoryId: catObj.id,
+        requestId: reqId,
+        createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+
+      saveState();
+      closeModal();
+      renderAll();
+      showToast('Visa fee reference submitted for Admin approval.', 'success');
+    }
+
+    function submitVisaApplicationForm(e) {
+      e.preventDefault();
+      const countryEn = document.getElementById('appCountry')?.value || '';
+      const categoryId = document.getElementById('appCategory')?.value || 'work';
+      const fullName = (document.getElementById('appFullName')?.value || '').trim();
+      const phone = (document.getElementById('appPhone')?.value || '').trim();
+      const whatsapp = (document.getElementById('appWhatsapp')?.value || '').trim();
+      const email = (document.getElementById('appEmail')?.value || '').trim();
+      const notes = (document.getElementById('appNotes')?.value || '').trim();
+      const txId = (document.getElementById('appTxId')?.value || '').trim();
+
+      if (!countryEn || !fullName || !phone || !txId) {
+        showToast('Please complete country, full name, phone number, and UID / TID / Tracking ID.', 'error');
+        return;
+      }
+
+      const cObj = getCountryObj(countryEn);
+      const catObj = getCategoryObj(categoryId);
+      const reqId = 'app-' + Date.now();
+
+      const newReq = {
+        id: reqId,
+        type: 'visa_application',
+        countryEn: cObj.en,
+        categoryId: catObj.id,
+        categoryTitle: catObj.title,
+        applicantName: fullName,
+        contact: phone,
+        whatsapp: whatsapp || phone,
+        email: email || 'Not provided',
+        notes: notes || 'No additional notes',
+        txId: txId,
+        amount: '$4.99',
+        status: 'pending',
+        createdAt: new Date().toLocaleString()
+      };
+
+      appState.requests.unshift(newReq);
+      appState.adminNotifications.unshift({
+        id: 'adm-' + Date.now(),
+        requestId: reqId,
+        title: `Visa Application ($4.99): ${cObj.en} — ${catObj.title}`,
+        message: `${fullName} (${phone}) submitted application details with Tx/UID "${txId}".`,
+        read: false,
+        createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+
+      appState.userNotifications.unshift({
+        id: 'usr-' + Date.now(),
+        title: `Application Submitted ($4.99): ${cObj.en}`,
+        message: `Reference ${txId} received for ${cObj.en} (${catObj.title}). Tap to review submission details.`,
+        status: 'pending',
+        read: false,
+        targetScreen: 'applyForMe',
+        countryEn: cObj.en,
+        categoryId: catObj.id,
+        requestId: reqId,
+        createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+
+      saveState();
+      renderAll();
+      showToast('Visa application details and $4.99 reference submitted.', 'success');
+    }
+
+    function decideRequest(requestId, decision) {
+      if (appState.mode !== 'admin') return;
+      const req = appState.requests.find((r) => r.id === requestId);
+      if (!req) return;
+
+      req.status = decision;
+
+      if (decision === 'approved') {
+        if (req.type === 'visa_fee') {
+          const guideKey = `${req.countryEn}::${req.categoryId}`;
+          if (!appState.unlockedGuides.includes(guideKey)) {
+            appState.unlockedGuides.push(guideKey);
+          }
+        }
+        appState.userNotifications.unshift({
+          id: 'usr-' + Date.now(),
+          title: `Approved: ${req.countryEn} — ${req.categoryTitle}`,
+          message:
+            req.type === 'visa_fee'
+              ? `Your ${req.countryEn} (${req.categoryTitle}) visa guide is now active. Tap here to open it directly.`
+              : `Your ${req.countryEn} (${req.categoryTitle}) application submission is approved. Tap to view details.`,
+          status: 'approved',
+          read: false,
+          targetScreen: req.type === 'visa_fee' ? 'guideDetail' : 'applyForMe',
+          countryEn: req.countryEn,
+          categoryId: req.categoryId,
+          requestId: req.id,
+          createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        });
+        showToast(`Approved request for ${req.countryEn}.`, 'success');
+      } else {
+        appState.userNotifications.unshift({
+          id: 'usr-' + Date.now(),
+          title: `Declined: ${req.countryEn} — ${req.categoryTitle}`,
+          message: `Reference ${req.txId} for ${req.countryEn} (${req.categoryTitle}) was declined. Tap to review.`,
+          status: 'declined',
+          read: false,
+          targetScreen: req.type === 'visa_fee' ? 'guideDetail' : 'applyForMe',
+          countryEn: req.countryEn,
+          categoryId: req.categoryId,
+          requestId: req.id,
+          createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        });
+        showToast(`Declined request for ${req.countryEn}.`, 'warning');
+      }
+
+      appState.adminNotifications.forEach((n) => {
+        if (n.requestId === requestId) n.read = true;
+      });
+
+      saveState();
+      renderAll();
+
+      const backdrop = document.getElementById('modalBackdrop');
+      if (backdrop && !backdrop.classList.contains('hidden')) {
+        openAdminBellModal();
+      }
+    }
+
+    // =========================================================================
+    // USER BELL (DIRECT JUMP TO UNLOCKED GUIDE OR SUBMISSION) & ADMIN BELL
+    // =========================================================================
+    function openUserBellModal() {
+      appState.userNotifications.forEach((n) => (n.read = true));
+      saveState();
+      updateHeaderBadges();
+
+      const card = document.getElementById('modalCard');
+      card.innerHTML = `
+        <div class="bg-slate-900 text-white p-5 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">🛎️</span>
+            <div>
+              <h3 class="font-bold text-base">Notifications</h3>
+              <p class="text-xs text-slate-400">Tap an approved notification to open your guide or submission directly</p>
+            </div>
+          </div>
+          <button type="button" onclick="closeModal()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm">✕</button>
+        </div>
+
+        <div class="p-5 space-y-3 max-h-[70vh] overflow-y-auto">
+          ${appState.userNotifications.length === 0 ? `
+            <p class="text-center text-slate-500 text-sm py-6">No notifications yet.</p>
+          ` : appState.userNotifications.map((n) => {
+            const badgeStyle =
+              n.status === 'approved'
+                ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-950 border-emerald-300 cursor-pointer'
+                : n.status === 'declined'
+                ? 'bg-rose-50 text-rose-900 border-rose-200'
+                : n.status === 'pending'
+                ? 'bg-amber-50 hover:bg-amber-100 text-amber-950 border-amber-200 cursor-pointer'
+                : 'bg-slate-50 text-slate-800 border-slate-200';
+            const hasTarget = Boolean(n.targetScreen && n.countryEn);
+            return `
+              <div
+                ${hasTarget ? `onclick="handleUserNotificationClick('${escapeHtml(n.id)}')"` : ''}
+                class="border rounded-2xl p-3.5 transition ${badgeStyle}"
+              >
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-bold text-xs sm:text-sm">${escapeHtml(n.title)}</span>
+                  <span class="text-[11px] opacity-75 shrink-0">${escapeHtml(n.createdAt)}</span>
+                </div>
+                <p class="text-xs mt-1 leading-relaxed">${escapeHtml(n.message)}</p>
+                ${hasTarget && n.status === 'approved' ? `
+                  <div class="text-[11px] font-extrabold text-emerald-700 mt-2">Open Guide Now →</div>
+                ` : ''}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+      openModal();
+    }
+
+    function handleUserNotificationClick(notifId) {
+      const n = appState.userNotifications.find((item) => item.id === notifId);
+      if (!n || !n.targetScreen || !n.countryEn) return;
+
+      closeModal();
+      if (n.targetScreen === 'guideDetail' && n.categoryId) {
+        appState.selectedCountryEn = n.countryEn;
+        appState.selectedCategoryId = n.categoryId;
+        navigateTo({ screen: 'guideDetail', countryEn: n.countryEn, categoryId: n.categoryId });
+      } else if (n.targetScreen === 'applyForMe') {
+        navigateTo({ screen: 'applyForMe', countryEn: n.countryEn, requestId: n.requestId || null });
+      }
+    }
+
+    function openAdminBellModal() {
+      if (appState.mode !== 'admin') {
+        openAdminLoginModal();
+        return;
+      }
+
+      appState.adminNotifications.forEach((n) => (n.read = true));
+      saveState();
+      updateHeaderBadges();
+
+      const pendingReqs = appState.requests.filter((r) => r.status === 'pending');
+      const card = document.getElementById('modalCard');
+
+      card.innerHTML = `
+        <div class="bg-slate-900 text-white p-5 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">🔔</span>
+            <div>
+              <h3 class="font-bold text-base">Admin Approval Bell (${pendingReqs.length} Pending)</h3>
+              <p class="text-xs text-slate-400">Verify payment in your wallet/Binance and Approve or Decline</p>
+            </div>
+          </div>
+          <button type="button" onclick="closeModal()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm">✕</button>
+        </div>
+
+        <div class="p-5 space-y-3 max-h-[72vh] overflow-y-auto">
+          ${pendingReqs.length === 0 ? `
+            <div class="text-center py-8 text-slate-500 text-sm">
+              No pending requests at the moment.
+            </div>
+          ` : pendingReqs.map((req) => `
+            <div class="border border-slate-200 bg-slate-50 rounded-2xl p-4 space-y-2.5 text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2.5 py-1 rounded-full font-bold ${req.type === 'visa_fee' ? 'bg-emerald-100 text-emerald-800' : 'bg-indigo-100 text-indigo-800'}">
+                  ${req.type === 'visa_fee' ? 'Visa Guide Fee ($2.99)' : 'Visa Application ($4.99)'}
+                </span>
+                <span class="text-slate-500">${escapeHtml(req.createdAt)}</span>
+              </div>
+
+              <div class="font-bold text-sm text-slate-900">
+                ${escapeHtml(req.countryEn)} — ${escapeHtml(req.categoryTitle)}
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-slate-700 bg-white p-3 rounded-xl border border-slate-200">
+                <div><strong>Applicant:</strong> ${escapeHtml(req.applicantName)}</div>
+                <div><strong>Phone/WhatsApp:</strong> ${escapeHtml(req.whatsapp || req.contact)}</div>
+                <div class="sm:col-span-2"><strong>UID / TID / Tracking ID:</strong> <span class="font-mono font-bold text-slate-900">${escapeHtml(req.txId)}</span></div>
+                ${req.notes && req.type === 'visa_application' ? `<div class="sm:col-span-2"><strong>Notes:</strong> ${escapeHtml(req.notes)}</div>` : ''}
+              </div>
+
+              <div class="flex items-center gap-2 pt-1">
+                <button
+                  type="button"
+                  onclick="decideRequest('${escapeHtml(req.id)}', 'approved')"
+                  class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition"
+                >
+                  ✅ Approve
+                </button>
+                <button
+                  type="button"
+                  onclick="decideRequest('${escapeHtml(req.id)}', 'declined')"
+                  class="flex-1 py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold transition"
+                >
+                  ❌ Decline
+                </button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+      openModal();
+    }
+
+    function openModal() {
+      const backdrop = document.getElementById('modalBackdrop');
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+    }
+
+    function closeModal() {
+      const backdrop = document.getElementById('modalBackdrop');
+      backdrop.classList.add('hidden');
+      backdrop.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // HEADER BADGES & SCREEN RENDERERS
+    // =========================================================================
+    function updateHeaderBadges() {
+      const isAdmin = appState.mode === 'admin';
+      const modeBadge = document.getElementById('modeBadge');
+      const adminLockIcon = document.getElementById('adminLockIcon');
+      const adminLockLabel = document.getElementById('adminLockLabel');
+      const btnAdminBell = document.getElementById('btnAdminBell');
+      const adminBellBadge = document.getElementById('adminBellBadge');
+      const userBellBadge = document.getElementById('userBellBadge');
+
+      if (isAdmin) {
+        modeBadge.textContent = 'Admin Mode (Free Access)';
+        modeBadge.className = 'text-[11px] px-2 py-0.5 rounded-full font-semibold bg-amber-400/20 text-amber-300 border border-amber-400/40 shrink-0';
+        adminLockIcon.textContent = '🔓';
+        adminLockLabel.textContent = 'Exit Admin';
+        btnAdminBell.classList.remove('hidden');
+      } else {
+        modeBadge.textContent = 'Client Mode';
+        modeBadge.className = 'text-[11px] px-2 py-0.5 rounded-full font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shrink-0';
+        adminLockIcon.textContent = '🔒';
+        adminLockLabel.textContent = 'Admin';
+        btnAdminBell.classList.add('hidden');
+      }
+
+      const unreadUser = appState.userNotifications.filter((n) => !n.read).length;
+      if (unreadUser > 0) {
+        userBellBadge.textContent = unreadUser;
+        userBellBadge.classList.remove('hidden');
+      } else {
+        userBellBadge.classList.add('hidden');
+      }
+
+      const pendingAdmin = appState.requests.filter((r) => r.status === 'pending').length;
+      if (pendingAdmin > 0) {
+        adminBellBadge.textContent = pendingAdmin;
+        adminBellBadge.classList.remove('hidden');
+      } else {
+        adminBellBadge.classList.add('hidden');
+      }
+
+      const view = currentView();
+      const crumb = document.getElementById('breadcrumbText');
+      if (view.screen === 'home') {
+        crumb.textContent = 'Home — All Countries (195+ Destinations)';
+      } else if (view.screen === 'categories') {
+        crumb.textContent = `${view.countryEn} — Visa Categories`;
+      } else if (view.screen === 'guideDetail') {
+        const cat = getCategoryObj(view.categoryId);
+        crumb.textContent = `${view.countryEn} › ${cat.title}`;
+      } else if (view.screen === 'applyForMe') {
+        crumb.textContent = 'Submit Visa Application ($4.99)';
+      } else if (view.screen === 'adminPanel') {
+        crumb.textContent = 'Admin Control Panel';
+      }
+    }
+
+    function renderAll() {
+      updateHeaderBadges();
+      const view = currentView();
+      const main = document.getElementById('appMain');
+
+      if (view.screen === 'adminPanel' && appState.mode === 'admin') {
+        main.innerHTML = renderAdminPanelView();
+      } else if (view.screen === 'applyForMe') {
+        main.innerHTML = renderApplyForMeView(view.countryEn, view.requestId);
+      } else if (view.screen === 'guideDetail') {
+        main.innerHTML = renderGuideDetailView(view.countryEn, view.categoryId);
+      } else if (view.screen === 'categories') {
+        main.innerHTML = renderCategoriesView(view.countryEn);
+      } else {
+        main.innerHTML = renderHomeView();
+      }
+    }
+
+    function renderHomeView() {
+      const q = (appState.searchQuery || '').trim().toLowerCase();
+      const filtered = ALL_COUNTRIES_LIST.filter(
+        (c) => c.en.toLowerCase().includes(q) || c.code.toLowerCase().includes(q)
+      );
+
+      const featured = ['Canada', 'United Arab Emirates', 'United Kingdom', 'Saudi Arabia', 'Germany', 'Turkey'];
+
+      return `
+        <!-- Cover / Hero Section -->
+        <section class="relative overflow-hidden bg-gradient-to-br from-slate-950 via-emerald-950 to-slate-900 text-white rounded-3xl p-6 sm:p-9 shadow-xl border border-emerald-800/40">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div class="lg:col-span-8 space-y-4">
+              <div class="inline-flex items-center gap-2 bg-emerald-400/15 border border-emerald-300/30 text-emerald-200 text-xs font-bold px-3.5 py-1.5 rounded-full">
+                <span>🌍</span>
+                <span>VisaPath Self-Guide &amp; Direct Processing Hub</span>
+              </div>
+
+              <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+                Apply Smarter Without Inflated Agent Commissions
+              </h1>
+
+              <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
+                Choose any country and visa category to follow step-by-step preparation steps, checklists, form notes, and draft letters—or submit a complete application request with direct reference tracking.
+              </p>
+
+              <div class="flex flex-wrap items-center gap-3 pt-1">
+                <button
+                  type="button"
+                  onclick="navigateTo({ screen: 'applyForMe' })"
+                  class="px-5 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg transition flex items-center gap-2"
+                >
+                  <span>📋</span>
+                  <span>Submit Visa Application ($4.99)</span>
+                </button>
+                <button
+                  type="button"
+                  onclick="openA2HSModal()"
+                  class="px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs sm:text-sm border border-white/20 transition flex items-center gap-2"
+                >
+                  <span>📲</span>
+                  <span>Add to Home Screen</span>
+                </button>
+                ${appState.mode === 'admin' ? `
+                  <button
+                    type="button"
+                    onclick="navigateTo({ screen: 'adminPanel' })"
+                    class="px-4 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm transition"
+                  >
+                    ⚙️ Open Admin Panel
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+
+            <!-- Cover Summary Cards -->
+            <div class="lg:col-span-4 grid grid-cols-2 gap-3 text-center">
+              <div class="bg-white/10 rounded-2xl p-4 border border-white/10">
+                <div class="text-2xl font-extrabold text-emerald-300">${ALL_COUNTRIES_LIST.length}+</div>
+                <div class="text-xs text-slate-300 mt-1">Countries Covered</div>
+              </div>
+              <div class="bg-white/10 rounded-2xl p-4 border border-white/10">
+                <div class="text-2xl font-extrabold text-amber-300">5</div>
+                <div class="text-xs text-slate-300 mt-1">Visa Categories</div>
+              </div>
+              <div class="bg-white/10 rounded-2xl p-4 border border-white/10">
+                <div class="text-2xl font-extrabold text-sky-300">$2.99</div>
+                <div class="text-xs text-slate-300 mt-1">Visa Guide Fee</div>
+              </div>
+              <div class="bg-white/10 rounded-2xl p-4 border border-white/10">
+                <div class="text-2xl font-extrabold text-rose-300">$4.99</div>
+                <div class="text-xs text-slate-300 mt-1">Application Filing</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Featured Countries -->
+        <section class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-extrabold text-slate-900">Popular Destinations</h2>
+            <span class="text-xs text-slate-500">Select a country to view visa categories</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+            ${featured.map((countryName) => {
+              const c = getCountryObj(countryName);
+              return `
+                <button
+                  type="button"
+                  onclick="navigateTo({ screen: 'categories', countryEn: '${escapeHtml(c.en)}' })"
+                  class="bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-400 rounded-2xl p-3.5 text-left shadow-2xs transition flex flex-col justify-between gap-1"
+                >
+                  <span class="font-bold text-sm text-slate-900 truncate">${escapeHtml(c.en)}</span>
+                  <span class="text-[11px] font-semibold text-emerald-700">${escapeHtml(c.code)} • 5 Categories</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </section>
+
+        <!-- All Countries Directory -->
+        <section class="bg-white rounded-3xl p-4 sm:p-6 shadow-sm border border-slate-200 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-900">All Countries (${filtered.length})</h2>
+              <p class="text-xs text-slate-500">Tap any country to browse available visa categories.</p>
+            </div>
+            <input
+              id="countrySearchInput"
+              type="text"
+              value="${escapeHtml(appState.searchQuery)}"
+              oninput="handleCountrySearch(this.value)"
+              placeholder="Search country..."
+              class="w-full sm:w-72 px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-emerald-600 focus:outline-hidden text-sm"
+            />
+          </div>
+
+          <div class="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 max-h-[460px] overflow-y-auto p-1">
+            ${filtered.length === 0 ? `
+              <div class="col-span-full text-center py-8 text-slate-500 text-sm">
+                No matching country found.
+              </div>
+            ` : filtered.map((c) => {
+              const hasDetailed = Boolean(DETAILED_COUNTRIES[c.en]);
+              return `
+                <button
+                  type="button"
+                  onclick="navigateTo({ screen: 'categories', countryEn: '${escapeHtml(c.en)}' })"
+                  class="flex items-center justify-between gap-2 px-3.5 py-3 rounded-2xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/60 text-left transition"
+                >
+                  <div class="min-w-0">
+                    <div class="font-bold text-sm text-slate-800 truncate">${escapeHtml(c.en)}</div>
+                    <div class="text-[11px] text-slate-500">Code: ${escapeHtml(c.code)}</div>
+                  </div>
+                  <span class="text-[11px] px-2 py-0.5 rounded-full shrink-0 ${hasDetailed ? 'bg-emerald-100 text-emerald-800 font-bold' : 'bg-slate-100 text-slate-600 font-semibold'}">
+                    ${hasDetailed ? 'Detailed' : '5 Visas'}
+                  </span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function handleCountrySearch(val) {
+      appState.searchQuery = val;
+      saveState();
+      renderAll();
+      const input = document.getElementById('countrySearchInput');
+      if (input) {
+        input.focus();
+        input.setSelectionRange(input.value.length, input.value.length);
+      }
+    }
+
+    function renderCategoriesView(countryEn) {
+      const cObj = getCountryObj(countryEn);
+      const custom = DETAILED_COUNTRIES[cObj.en];
+
+      return `
+        <section class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div class="space-y-1">
+            <span class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">
+              Selected Destination
+            </span>
+            <h1 class="text-2xl font-extrabold text-slate-900 pt-1">
+              ${escapeHtml(cObj.en)} Visa Categories
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-600">
+              Choose a visa category below to view step-by-step self-application preparation tools or proceed with your visa fee.
+            </p>
+          </div>
+          <button
+            type="button"
+            onclick="navigateTo({ screen: 'applyForMe', countryEn: '${escapeHtml(cObj.en)}' })"
+            class="px-4 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm shadow transition shrink-0"
+          >
+            📋 Submit Visa Application ($4.99)
+          </button>
+        </section>
+
+        ${custom ? `
+          <div class="bg-amber-50 border border-amber-300 rounded-2xl p-4 text-xs sm:text-sm text-amber-950">
+            <strong>⚠️ Anti-Scam Advisory (${escapeHtml(cObj.en)}):</strong> ${escapeHtml(custom.agentWarning)}
+          </div>
+        ` : ''}
+
+        <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          ${VISA_CATEGORIES.map((cat) => {
+            const activeAccess = isGuideUnlocked(cObj.en, cat.id);
+            const pendingReq = getRequestForGuide(cObj.en, cat.id);
+            return `
+              <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-2xs flex flex-col justify-between gap-4 hover:border-emerald-400 transition">
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-2xl">${cat.icon}</span>
+                    ${activeAccess ? `
+                      <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">
+                        ✓ Active Guide
+                      </span>
+                    ` : pendingReq && pendingReq.status === 'pending' ? `
+                      <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">
+                        ⏳ Pending Approval
+                      </span>
+                    ` : `
+                      <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">
+                        $2.99 Visa Guide
+                      </span>
+                    `}
+                  </div>
+                  <h3 class="text-lg font-extrabold text-slate-900">${escapeHtml(cat.title)}</h3>
+                  <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${escapeHtml(cat.summary)}</p>
+                </div>
+
+                <button
+                  type="button"
+                  onclick="handleCategorySelect('${escapeHtml(cObj.en)}', '${escapeHtml(cat.id)}')"
+                  class="w-full py-3 px-4 rounded-2xl font-bold text-sm transition flex items-center justify-center gap-2 ${
+                    activeAccess
+                      ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow'
+                      : 'bg-slate-900 hover:bg-slate-800 text-white shadow'
+                  }"
+                >
+                  <span>${activeAccess ? 'Open Visa Guide & Tools' : 'Buy Visa Guide ($2.99)'}</span>
+                  <span>→</span>
+                </button>
+              </div>
+            `;
+          }).join('')}
+        </section>
+      `;
+    }
+
+    function handleCategorySelect(countryEn, categoryId) {
+      appState.selectedCountryEn = countryEn;
+      appState.selectedCategoryId = categoryId;
+      saveState();
+      navigateTo({ screen: 'guideDetail', countryEn, categoryId });
+    }
+
+    function renderGuideDetailView(countryEn, categoryId) {
+      const guide = getGuideData(countryEn, categoryId);
+      const hasAccess = isGuideUnlocked(countryEn, categoryId);
+      const pendingReq = getRequestForGuide(countryEn, categoryId);
+
+      if (!hasAccess) {
+        return `
+          <section class="bg-white rounded-3xl p-5 sm:p-7 shadow-md border border-slate-200 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+              <div>
+                <span class="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-800">
+                  Client Mode • Visa Package ($2.99)
+                </span>
+                <h1 class="text-2xl font-extrabold text-slate-900 mt-2">
+                  ${escapeHtml(guide.countryEn)} — ${escapeHtml(guide.category.title)}
+                </h1>
+                <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(guide.category.summary)}</p>
+              </div>
+              <div class="text-right">
+                <div class="text-xs text-slate-500">Visa Guide Fee</div>
+                <div class="text-2xl font-extrabold text-emerald-700">$2.99</div>
+              </div>
+            </div>
+
+            ${pendingReq && pendingReq.status === 'pending' ? `
+              <div class="bg-amber-50 border border-amber-300 rounded-2xl p-4 text-xs sm:text-sm text-amber-950 font-semibold">
+                ⏳ Your payment reference (<span class="font-mono">${escapeHtml(pendingReq.txId)}</span>) is pending Admin approval. Once approved, tap your Notification Bell to jump directly to this guide.
+              </div>
+            ` : ''}
+
+            ${pendingReq && pendingReq.status === 'declined' ? `
+              <div class="bg-rose-50 border border-rose-300 rounded-2xl p-4 text-xs sm:text-sm text-rose-900 font-semibold">
+                ❌ Reference <span class="font-mono">${escapeHtml(pendingReq.txId)}</span> was declined during verification. You may submit a valid reference to proceed.
+              </div>
+            ` : ''}
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                <strong>1. Step-by-Step Roadmap:</strong> Clear self-application stages and official portal guidance.
+              </div>
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                <strong>2. Document Checklist:</strong> Interactive checklist to track required paperwork.
+              </div>
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                <strong>3. Form Guidance Notes:</strong> Prepare accurate details before completing official forms.
+              </div>
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                <strong>4. Cover Letter Draft:</strong> Generate a clean customizable explanation letter draft.
+              </div>
+            </div>
+
+            <div class="rounded-3xl border border-emerald-200 bg-emerald-50/60 p-6 text-center space-y-3">
+              <div class="text-3xl">🛂</div>
+              <h3 class="font-extrabold text-lg text-slate-900">
+                ${escapeHtml(guide.countryEn)} ${escapeHtml(guide.category.title)} Guide
+              </h3>
+              <p class="text-xs sm:text-sm text-slate-600 max-w-lg mx-auto">
+                Proceed to Visa Fee ($2.99) with your TRC20 or Binance UID transfer details to activate full preparation tools for this visa category.
+              </p>
+              <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                <button
+                  type="button"
+                  onclick="openBuyVisaModal('${escapeHtml(guide.countryEn)}', '${escapeHtml(guide.category.id)}')"
+                  class="px-6 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-lg transition"
+                >
+                  Buy Visa Guide ($2.99)
+                </button>
+                <button
+                  type="button"
+                  onclick="navigateTo({ screen: 'applyForMe', countryEn: '${escapeHtml(guide.countryEn)}' })"
+                  class="px-5 py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm shadow transition"
+                >
+                  Submit Visa Application ($4.99)
+                </button>
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      const tab = appState.activeTabInGuide || 'steps';
+
+      return `
+        <section class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+              <span class="text-xs font-bold px-3 py-1 rounded-full ${appState.mode === 'admin' ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-800'}">
+                ${appState.mode === 'admin' ? 'Admin Mode • Full Access' : 'Active Visa Guide'}
+              </span>
+              <h1 class="text-2xl font-extrabold text-slate-900 mt-1.5">
+                ${escapeHtml(guide.countryEn)} — ${escapeHtml(guide.category.title)}
+              </h1>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-xs">
+              <div class="font-bold text-slate-800">Official Channel:</div>
+              <div class="text-emerald-700 font-semibold mt-0.5">${escapeHtml(guide.portalName)}</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
+            <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3.5 text-rose-950">
+              <strong>⚠️ Anti-Scam Note:</strong> ${escapeHtml(guide.agentWarning)}
+            </div>
+            <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3.5 text-sky-950">
+              <strong>🏛️ Official Process:</strong> ${escapeHtml(guide.embassyInfo)}
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button type="button" onclick="setGuideTab('steps')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition ${tab === 'steps' ? 'bg-emerald-600 text-white shadow' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+              1. Step-by-Step Guide
+            </button>
+            <button type="button" onclick="setGuideTab('checklist')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition ${tab === 'checklist' ? 'bg-emerald-600 text-white shadow' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+              2. Document Checklist
+            </button>
+            <button type="button" onclick="setGuideTab('formHelper')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition ${tab === 'formHelper' ? 'bg-emerald-600 text-white shadow' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+              3. Form Guidance
+            </button>
+            <button type="button" onclick="setGuideTab('letterGen')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition ${tab === 'letterGen' ? 'bg-emerald-600 text-white shadow' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+              4. Cover Letter Draft
+            </button>
+          </div>
+
+          <div class="pt-2">
+            ${renderGuideTabContent(guide, tab)}
+          </div>
+        </section>
+      `;
+    }
+
+    function setGuideTab(tabName) {
+      appState.activeTabInGuide = tabName;
+      saveState();
+      renderAll();
+    }
+
+    function renderGuideTabContent(guide, tab) {
+      if (tab === 'checklist') {
+        return `
+          <div class="space-y-3">
+            <h3 class="font-bold text-base text-slate-900">Document Preparation Checklist</h3>
+            <div class="space-y-2">
+              ${guide.checklist.map((item, idx) => {
+                const key = `${guide.countryEn}::${guide.category.id}::${idx}`;
+                const checked = Boolean(appState.checkedItems[key]);
+                return `
+                  <label class="flex items-start gap-3 p-3.5 rounded-2xl border ${checked ? 'bg-emerald-50 border-emerald-300' : 'bg-slate-50 border-slate-200'} cursor-pointer transition">
+                    <input
+                      type="checkbox"
+                      ${checked ? 'checked' : ''}
+                      onchange="toggleChecklistItem('${escapeHtml(key)}', this.checked)"
+                      class="mt-1 w-4 h-4 accent-emerald-600 rounded"
+                    />
+                    <span class="text-xs sm:text-sm ${checked ? 'line-through text-slate-500' : 'text-slate-800 font-medium'}">${escapeHtml(item)}</span>
+                  </label>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      if (tab === 'formHelper') {
+        return `
+          <div class="space-y-4 bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5">
+            <h3 class="font-bold text-base text-slate-900">Form Guidance &amp; Draft Notes</h3>
+            <p class="text-xs text-slate-600">
+              Organize key details here before filling out your official application form so names, dates, and travel plans stay consistent.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Full Name (as on Passport)</label>
+                <input id="fhName" type="text" placeholder="e.g. Jane Doe" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Passport Number &amp; Expiry</label>
+                <input id="fhPassport" type="text" placeholder="e.g. AB1234567 / 2030-05-15" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Current Occupation / Study</label>
+                <input id="fhOccupation" type="text" placeholder="e.g. Software Engineer / Student" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Intended Travel Dates &amp; Duration</label>
+                <input id="fhDates" type="text" placeholder="e.g. Dec 2026 — 14 Days" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white" />
+              </div>
+            </div>
+            <button
+              type="button"
+              onclick="buildFormDraft('${escapeHtml(guide.countryEn)}', '${escapeHtml(guide.category.title)}')"
+              class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold"
+            >
+              Generate Form Notes
+            </button>
+            <pre id="formDraftOutput" class="hidden bg-slate-900 text-emerald-200 p-4 rounded-2xl text-xs overflow-x-auto whitespace-pre-wrap"></pre>
+          </div>
+        `;
+      }
+
+      if (tab === 'letterGen') {
+        return `
+          <div class="space-y-4 bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5">
+            <h3 class="font-bold text-base text-slate-900">Cover / Explanation Letter Draft</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Applicant Full Name</label>
+                <input id="lgName" type="text" placeholder="Your Full Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Purpose of Travel / Application</label>
+                <input id="lgPurpose" type="text" placeholder="Brief purpose summary" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white" />
+              </div>
+            </div>
+            <button
+              type="button"
+              onclick="generateCoverLetter('${escapeHtml(guide.countryEn)}', '${escapeHtml(guide.category.title)}')"
+              class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold"
+            >
+              Generate Letter Draft
+            </button>
+            <textarea id="letterOutput" rows="8" readonly class="hidden w-full p-4 rounded-2xl border border-slate-300 bg-white text-xs font-mono text-slate-800"></textarea>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="space-y-3">
+          <h3 class="font-bold text-base text-slate-900">Step-by-Step Self-Application Roadmap (${escapeHtml(guide.countryEn)})</h3>
+          <ol class="space-y-2.5">
+            ${guide.steps.map((step, i) => `
+              <li class="flex items-start gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-800">
+                <span class="w-6 h-6 rounded-full bg-emerald-600 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${i + 1}</span>
+                <span>${escapeHtml(step)}</span>
+              </li>
+            `).join('')}
+          </ol>
+        </div>
+      `;
+    }
+
+    function toggleChecklistItem(key, isChecked) {
+      appState.checkedItems[key] = isChecked;
+      saveState();
+      renderAll();
+    }
+
+    function buildFormDraft(countryEn, categoryTitle) {
+      const name = document.getElementById('fhName')?.value || '[Applicant Name]';
+      const passport = document.getElementById('fhPassport')?.value || '[Passport Number / Expiry]';
+      const occ = document.getElementById('fhOccupation')?.value || '[Occupation]';
+      const dates = document.getElementById('fhDates')?.value || '[Travel Dates]';
+
+      const out = document.getElementById('formDraftOutput');
+      out.classList.remove('hidden');
+      out.textContent =
+`=== FORM DRAFT NOTES (${countryEn} — ${categoryTitle}) ===
+Applicant Name : ${name}
+Passport Info  : ${passport}
+Occupation     : ${occ}
+Travel Dates   : ${dates}
+Check          : Verify all details match your supporting documents.`;
+    }
+
+    function generateCoverLetter(countryEn, categoryTitle) {
+      const name = document.getElementById('lgName')?.value || '[Your Full Name]';
+      const purpose = document.getElementById('lgPurpose')?.value || '[Purpose of Travel / Application]';
+
+      const ta = document.getElementById('letterOutput');
+      ta.classList.remove('hidden');
+      ta.value =
+`To,
+The Visa / Consular Officer,
+${countryEn} Visa & Immigration Services
+
+Subject: ${categoryTitle} Application — ${name}
+
+Dear Sir/Madam,
+
+My name is ${name}, and I am submitting my application for a ${categoryTitle} for ${countryEn}.
+Purpose: ${purpose}.
+
+All details and supporting documents included with my application are accurate to the best of my knowledge, and I intend to abide by applicable regulations.
+
+Sincerely,
+${name}`;
+    }
+
+    // =========================================================================
+    // SUBMIT VISA APPLICATION ($4.99) VIEW
+    // =========================================================================
+    function renderApplyForMeView(preselectedCountryEn = null, highlightRequestId = null) {
+      const selectedEn = preselectedCountryEn || appState.selectedCountryEn || 'Canada';
+      const matchedReq = highlightRequestId ? appState.requests.find((r) => r.id === highlightRequestId) : null;
+
+      return `
+        <section class="bg-white rounded-3xl p-5 sm:p-7 shadow-md border border-slate-200 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+              <span class="text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-900">
+                Direct Application Filing • $4.99
+              </span>
+              <h1 class="text-2xl font-extrabold text-slate-900 mt-1.5">
+                Submit Visa Application ($4.99)
+              </h1>
+              <p class="text-xs sm:text-sm text-slate-600 mt-1">
+                Submit your contact details, target country, visa category, and payment UID / TID / Tracking ID for review.
+              </p>
+            </div>
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl px-4 py-2.5 text-center shrink-0">
+              <div class="text-xs text-amber-800 font-semibold">Application Fee</div>
+              <div class="text-xl font-extrabold text-amber-950">$4.99</div>
+            </div>
+          </div>
+
+          ${matchedReq ? `
+            <div class="bg-emerald-50 border border-emerald-300 rounded-2xl p-4 text-xs sm:text-sm text-emerald-950 space-y-1">
+              <div class="font-extrabold">Submission Record — Status: ${escapeHtml(matchedReq.status.toUpperCase())}</div>
+              <div><strong>Destination:</strong> ${escapeHtml(matchedReq.countryEn)} (${escapeHtml(matchedReq.categoryTitle)})</div>
+              <div><strong>Applicant:</strong> ${escapeHtml(matchedReq.applicantName)} • <strong>Contact:</strong> ${escapeHtml(matchedReq.whatsapp || matchedReq.contact)}</div>
+              <div><strong>Reference ID:</strong> <span class="font-mono font-bold">${escapeHtml(matchedReq.txId)}</span></div>
+            </div>
+          ` : ''}
+
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+            <div class="font-bold text-sm text-slate-800">Transfer $4.99 and enter your UID / TID / Tracking ID below:</div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="bg-white border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-[11px] text-slate-500">TRC20 Wallet Address</div>
+                  <div class="text-xs font-mono font-semibold text-slate-900 truncate">${escapeHtml(appState.walletAddress)}</div>
+                </div>
+                <button type="button" onclick="copyToClipboard(appState.walletAddress, 'TRC20 Wallet Address')" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold shrink-0">
+                  📋 Copy
+                </button>
+              </div>
+              <div class="bg-white border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-[11px] text-slate-500">Binance UID</div>
+                  <div class="text-xs font-mono font-semibold text-slate-900">${escapeHtml(appState.binanceUid)}</div>
+                </div>
+                <button type="button" onclick="copyToClipboard(appState.binanceUid, 'Binance UID')" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold shrink-0">
+                  📋 Copy
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <form onsubmit="submitVisaApplicationForm(event)" class="space-y-4 text-xs sm:text-sm">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Country *</label>
+                <select id="appCountry" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white">
+                  ${ALL_COUNTRIES_LIST.map((c) => `
+                    <option value="${escapeHtml(c.en)}" ${c.en === selectedEn ? 'selected' : ''}>${escapeHtml(c.en)}</option>
+                  `).join('')}
+                </select>
+              </div>
+
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Visa Category *</label>
+                <select id="appCategory" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white">
+                  ${VISA_CATEGORIES.map((cat) => `
+                    <option value="${escapeHtml(cat.id)}">${escapeHtml(cat.title)}</option>
+                  `).join('')}
+                </select>
+              </div>
+
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Full Name *</label>
+                <input id="appFullName" type="text" required placeholder="Enter full name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300" />
+              </div>
+
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Phone Number *</label>
+                <input id="appPhone" type="tel" required placeholder="+1 555 000 0000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300" />
+              </div>
+
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">WhatsApp Number</label>
+                <input id="appWhatsapp" type="text" placeholder="WhatsApp contact" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300" />
+              </div>
+
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Email Address</label>
+                <input id="appEmail" type="email" placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">UID / TID / Tracking ID *</label>
+              <input id="appTxId" type="text" required placeholder="Enter UID / TID / Tracking ID" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono" />
+            </div>
+
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Application Notes &amp; Background</label>
+              <textarea id="appNotes" rows="3" placeholder="Share travel dates, employment/education details, or questions..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300"></textarea>
+            </div>
+
+            <div class="flex items-center justify-end gap-3 pt-2">
+              <button type="button" onclick="goBack()" class="px-4 py-3 rounded-2xl border border-slate-300 text-slate-700 font-semibold">
+                Back
+              </button>
+              <button type="submit" class="px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold shadow-lg transition">
+                Submit Visa Application ($4.99)
+              </button>
+            </div>
+          </form>
+        </section>
+      `;
+    }
+
+    // =========================================================================
+    // ADMIN PANEL VIEW
+    // =========================================================================
+    function renderAdminPanelView() {
+      const pendingCount = appState.requests.filter((r) => r.status === 'pending').length;
+
+      return `
+        <div class="space-y-6">
+          <section class="bg-slate-900 text-white rounded-3xl p-5 sm:p-6 shadow-lg border border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <span class="text-xs font-bold px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40">
+                ⚙️ Admin Mode • Free Access to All Countries &amp; Guides
+              </span>
+              <h1 class="text-2xl font-extrabold mt-2">Admin Control Panel</h1>
+              <p class="text-xs sm:text-sm text-slate-300 mt-1">
+                Manage incoming requests, approve or decline payments, and update your TRC20 wallet address, Binance UID, and Admin password anytime.
+              </p>
+            </div>
+            <button
+              type="button"
+              onclick="openAdminBellModal()"
+              class="px-4 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm shrink-0"
+            >
+              🔔 Pending Bell (${pendingCount})
+            </button>
+          </section>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <section class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-2xs space-y-4">
+              <h2 class="text-lg font-extrabold text-slate-900">Payment &amp; Security Settings</h2>
+              <form onsubmit="saveAdminSettings(event)" class="space-y-3.5 text-xs sm:text-sm">
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">TRC20 Wallet Address</label>
+                  <input id="cfgWalletInput" type="text" required value="${escapeHtml(appState.walletAddress)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono" />
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Binance UID</label>
+                  <input id="cfgUidInput" type="text" required value="${escapeHtml(appState.binanceUid)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono" />
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Admin Password</label>
+                  <input id="cfgPassInput" type="text" required value="${escapeHtml(appState.adminPassword)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono" />
+                </div>
+                <button type="submit" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold shadow transition">
+                  Save Admin Settings
+                </button>
+              </form>
+            </section>
+
+            <section class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-2xs space-y-4">
+              <h2 class="text-lg font-extrabold text-slate-900">Submitted Requests (${appState.requests.length})</h2>
+              <div class="space-y-3 max-h-[460px] overflow-y-auto pr-1">
+                ${appState.requests.length === 0 ? `
+                  <p class="text-sm text-slate-500 text-center py-8">No submissions recorded yet.</p>
+                ` : appState.requests.map((req) => {
+                  const statusBadge =
+                    req.status === 'approved'
+                      ? 'bg-emerald-100 text-emerald-800'
+                      : req.status === 'declined'
+                      ? 'bg-rose-100 text-rose-800'
+                      : 'bg-amber-100 text-amber-800';
+                  return `
+                    <div class="border border-slate-200 rounded-2xl p-3.5 bg-slate-50 space-y-2 text-xs">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="font-bold text-slate-900">${escapeHtml(req.countryEn)} — ${escapeHtml(req.categoryTitle)}</span>
+                        <span class="px-2.5 py-0.5 rounded-full font-bold uppercase ${statusBadge}">${escapeHtml(req.status)}</span>
+                      </div>
+                      <div class="text-slate-700">
+                        <strong>Type:</strong> ${req.type === 'visa_fee' ? 'Visa Guide ($2.99)' : 'Visa Application ($4.99)'} |
+                        <strong>Applicant:</strong> ${escapeHtml(req.applicantName)} (${escapeHtml(req.whatsapp || req.contact)})
+                      </div>
+                      <div class="font-mono text-slate-800 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200">
+                        UID/TID/Tracking ID: ${escapeHtml(req.txId)}
+                      </div>
+                      ${req.status === 'pending' ? `
+                        <div class="flex items-center gap-2 pt-1">
+                          <button type="button" onclick="decideRequest('${escapeHtml(req.id)}', 'approved')" class="flex-1 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">
+                            ✅ Approve
+                          </button>
+                          <button type="button" onclick="decideRequest('${escapeHtml(req.id)}', 'declined')" class="flex-1 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold">
+                            ❌ Decline
+                          </button>
+                        </div>
+                      ` : ''}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </section>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // INITIALIZE APP
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        renderAll();
+        if (!appState.a2hsDismissed) {
+          setTimeout(() => openA2HSModal(), 400);
+        }
+      } catch (err) {
+        console.error('Initialization failed:', err);
+        showToast('Failed to load application view.', 'error');
+      }
+    });
+  </script>
+</body>
+</html>
